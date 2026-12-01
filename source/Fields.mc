@@ -77,45 +77,47 @@ module Fields {
         0xFF9F1C, 0xA5D6A7, 0xE57CFF, 0xFF5252
     ] as Array<Number>;
 
-    // Garmin app opened by long-press, per field (null = nothing to open).
-    const APPS = [
-        null,
-        Complications.COMPLICATION_TYPE_HEART_RATE,
-        Complications.COMPLICATION_TYPE_STEPS,
-        Complications.COMPLICATION_TYPE_BATTERY,
-        Complications.COMPLICATION_TYPE_BODY_BATTERY,
-        Complications.COMPLICATION_TYPE_STRESS,
-        Complications.COMPLICATION_TYPE_CALORIES,
-        Complications.COMPLICATION_TYPE_FLOORS_CLIMBED,
-        Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
-        Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT,
-        Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
-        Complications.COMPLICATION_TYPE_SUNRISE,
-        Complications.COMPLICATION_TYPE_RECOVERY_TIME,
-        Complications.COMPLICATION_TYPE_CALENDAR_EVENTS,
-        Complications.COMPLICATION_TYPE_SLEEP_SCORE,
-        Complications.COMPLICATION_TYPE_VO2MAX_RUN,
-        Complications.COMPLICATION_TYPE_PULSE_OX,
-        Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
-        Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
-        Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
-        Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
-        Complications.COMPLICATION_TYPE_CURRENT_WEATHER,
-        Complications.COMPLICATION_TYPE_SUNRISE,
-        Complications.COMPLICATION_TYPE_SUNSET,
-        Complications.COMPLICATION_TYPE_RESPIRATION_RATE,
-        Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE,
-        Complications.COMPLICATION_TYPE_ALTITUDE,
-        Complications.COMPLICATION_TYPE_CALENDAR_EVENTS,
-        Complications.COMPLICATION_TYPE_INTENSITY_MINUTES
-    ] as Array<Complications.Type?>;
-
     function name(id as Number) as String {
         return NAMES[id];
     }
 
+    // Garmin complication behind a field: its data source for some fields and
+    // the app opened on long-press. Null when the field has none or this
+    // device's firmware lacks that type (older models such as the vivoactive 5
+    // miss some, and naming a missing constant crashes the app).
     function app(id as Number) as Complications.Type? {
-        return APPS[id];
+        if (!(Toybox has :Complications)) { return null; }
+        switch (id) {
+            case HEART_RATE:    return (Complications has :COMPLICATION_TYPE_HEART_RATE) ? Complications.COMPLICATION_TYPE_HEART_RATE : null;
+            case STEPS:         return (Complications has :COMPLICATION_TYPE_STEPS) ? Complications.COMPLICATION_TYPE_STEPS : null;
+            case BATTERY:       return (Complications has :COMPLICATION_TYPE_BATTERY) ? Complications.COMPLICATION_TYPE_BATTERY : null;
+            case BODY_BATTERY:  return (Complications has :COMPLICATION_TYPE_BODY_BATTERY) ? Complications.COMPLICATION_TYPE_BODY_BATTERY : null;
+            case STRESS:        return (Complications has :COMPLICATION_TYPE_STRESS) ? Complications.COMPLICATION_TYPE_STRESS : null;
+            case CALORIES:      return (Complications has :COMPLICATION_TYPE_CALORIES) ? Complications.COMPLICATION_TYPE_CALORIES : null;
+            case FLOORS:        return (Complications has :COMPLICATION_TYPE_FLOORS_CLIMBED) ? Complications.COMPLICATION_TYPE_FLOORS_CLIMBED : null;
+            case ACTIVE_MIN:
+            case VIGOROUS:      return (Complications has :COMPLICATION_TYPE_INTENSITY_MINUTES) ? Complications.COMPLICATION_TYPE_INTENSITY_MINUTES : null;
+            case NOTIFICATIONS: return (Complications has :COMPLICATION_TYPE_NOTIFICATION_COUNT) ? Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT : null;
+            case TEMPERATURE:
+            case WIND:
+            case UV:
+            case HUMIDITY:
+            case PRECIP:
+            case FEELS_LIKE:    return (Complications has :COMPLICATION_TYPE_CURRENT_WEATHER) ? Complications.COMPLICATION_TYPE_CURRENT_WEATHER : null;
+            case SUN_EVENT:
+            case SUNRISE:       return (Complications has :COMPLICATION_TYPE_SUNRISE) ? Complications.COMPLICATION_TYPE_SUNRISE : null;
+            case SUNSET:        return (Complications has :COMPLICATION_TYPE_SUNSET) ? Complications.COMPLICATION_TYPE_SUNSET : null;
+            case RECOVERY:      return (Complications has :COMPLICATION_TYPE_RECOVERY_TIME) ? Complications.COMPLICATION_TYPE_RECOVERY_TIME : null;
+            case DATE:
+            case CALENDAR:      return (Complications has :COMPLICATION_TYPE_CALENDAR_EVENTS) ? Complications.COMPLICATION_TYPE_CALENDAR_EVENTS : null;
+            case SLEEP_SCORE:   return (Complications has :COMPLICATION_TYPE_SLEEP_SCORE) ? Complications.COMPLICATION_TYPE_SLEEP_SCORE : null;
+            case VO2MAX:        return (Complications has :COMPLICATION_TYPE_VO2MAX_RUN) ? Complications.COMPLICATION_TYPE_VO2MAX_RUN : null;
+            case PULSE_OX:      return (Complications has :COMPLICATION_TYPE_PULSE_OX) ? Complications.COMPLICATION_TYPE_PULSE_OX : null;
+            case RESPIRATION:   return (Complications has :COMPLICATION_TYPE_RESPIRATION_RATE) ? Complications.COMPLICATION_TYPE_RESPIRATION_RATE : null;
+            case WEEKLY_RUN:    return (Complications has :COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE) ? Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE : null;
+            case ALTITUDE:      return (Complications has :COMPLICATION_TYPE_ALTITUDE) ? Complications.COMPLICATION_TYPE_ALTITUDE : null;
+        }
+        return null;
     }
 
     // One read per field per frame; FieldStyle derives text/progress/colour from it.
@@ -146,7 +148,8 @@ module Fields {
     function complicationNumber(id as Number) as Number? {
         if (id == SLEEP_SCORE || id == VO2MAX || id == PULSE_OX
                 || id == RESPIRATION || id == ALTITUDE) {
-            return Complic.number(APPS[id] as Complications.Type);
+            var type = app(id);
+            return type == null ? null : Complic.number(type);
         }
         return null;
     }

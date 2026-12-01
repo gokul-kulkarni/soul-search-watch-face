@@ -14,6 +14,10 @@ module StyleHud {
     const ROW_SPACING = 0.44;
     const CELL_W = 0.4;
     const CELL_H = 0.32;
+    const LABEL_Y = 0.22;          // label and value offsets in a cell, fraction of its height
+    const VALUE_Y = 0.17;
+    const LABEL_Y_SYSTEM = 0.27;   // wider apart for the taller fixed system fonts
+    const VALUE_Y_SYSTEM = 0.24;
     const GHOST_TINT = 0.1;
     const BOX_TINT = 0.45;
 
@@ -49,10 +53,10 @@ module StyleHud {
         // The date cell uses the weekday as its label so the value stays short.
         var label = field == Fields.DATE ? Clock.weekday() : Fields.SHORT[field];
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y - h * 0.22, Fonts.caption, label, Text.CENTER);
+        dc.drawText(x, y - h * (Fonts.scalable() ? LABEL_Y : LABEL_Y_SYSTEM), Fonts.caption, label, Text.CENTER);
         var value = FieldStyle.format(field, n);
         dc.setColor(Theme.color(Theme.FG), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + h * 0.17, FieldStyle.fitFont(dc, value, w * 0.88), value, Text.CENTER);
+        dc.drawText(x, y + h * (Fonts.scalable() ? VALUE_Y : VALUE_Y_SYSTEM), FieldStyle.fitFont(dc, value, w * 0.88), value, Text.CENTER);
     }
 
     // Icon and value side by side (used by Serif and Minimal).

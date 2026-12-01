@@ -3,6 +3,7 @@
     <iq:application id="17c4b675cfe643c99d9d1282d535fd44" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.0.0">
         <iq:products>
             <iq:product id="fr970"/>
+            <iq:product id="vivoactive5"/>
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="SensorHistory"/>
