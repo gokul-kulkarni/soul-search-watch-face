@@ -29,8 +29,10 @@ log show --last 15m --style compact --predicate 'process == "kernel"' | grep -i 
 |---|---|---|
 | No USB device at all, no kernel USB events | no data connection | re-seat the charging clip, plug straight into the Mac (no hub), try another cable; watch should show "connected" |
 | `idProduct = 3`, class 255 | watch is in **Garmin mode** | switch USB Mode to MTP, replug |
+| `idProduct = 3` although the watch's menu says MTP (even after a restart) | watch ignores the saved mode on connect | with the watch **still plugged in**, switch USB Mode to Garmin then back to MTP: it re-enumerates live as MTP |
 | `idProduct = 20949` (FR970) | **MTP mode**, good | install |
 | `IOUserClientCreator = ... Google Chrome` | Chrome holds it via WebUSB (even with no Garmin tabs) and flips it back to Garmin mode | quit Chrome fully (ask the user: it closes their tabs) |
+| `IOUserClientCreator = ... adb` | Android Debug Bridge claims the watch over USB | `adb kill-server` (ask first: it disconnects Android devices) |
 | `ptpcamerad` / Image Capture | macOS camera daemon grabs MTP devices | `pkill -x ptpcamerad` right before installing (harmless, it respawns). It sometimes survives the kill (same PID), yet installs still succeed, so do not block on it |
 | No popup after mode switch | macOS accessory security may be blocking a "new" device | user checks System Settings → Privacy & Security → Allow accessories (a security setting: never change it yourself) |
 | OpenMTP open | it holds the device | quit OpenMTP |
