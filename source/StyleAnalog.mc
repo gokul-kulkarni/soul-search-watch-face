@@ -33,7 +33,7 @@ module StyleAnalog {
         subDial(dc, Settings.slots[Settings.POD_LEFT], c[0][1], c[0][2]);
         subDial(dc, Settings.slots[Settings.POD_RIGHT], c[1][1], c[1][2]);
         StyleHud.inlineCell(dc, Settings.slots[Settings.POD_BOTTOM], c[2][1], c[2][2]);
-        drawHands(dc, Theme.color(Theme.HOUR), Theme.color(Theme.MINUTE), Theme.color(Theme.ACCENT), true);
+        drawHands(dc, Theme.color(Theme.HOUR), Theme.color(Theme.MINUTE), Theme.color(Theme.ACCENT), true, 1.0);
     }
 
     // Small dial: tinted track ring, progress arc from 12 o'clock, icon over value.
@@ -57,11 +57,13 @@ module StyleAnalog {
     }
 
     // Bold tapered hands, each with a darker inset stripe; outlined against the dial.
-    function drawHands(dc as Dc, hourColor as Number, minuteColor as Number, capColor as Number, rich as Boolean) as Void {
+    // scale shrinks length and width together (1.0 = full size).
+    function drawHands(dc as Dc, hourColor as Number, minuteColor as Number, capColor as Number,
+                       rich as Boolean, scale as Float) as Void {
         var t = System.getClockTime();
         var minuteDeg = t.min * 6.0;
         var hourDeg = (t.hour % 12) * 30.0 + t.min * 0.5;
-        var r = Layout.r;
+        var r = Layout.r * scale;
         var bg = Theme.color(Theme.BG);
         drawHand(dc, hourDeg, r * HOUR_LEN, r * HOUR_WIDTH, hourColor, bg, rich);
         drawHand(dc, minuteDeg, r * MINUTE_LEN, r * MINUTE_WIDTH, minuteColor, bg, rich);
@@ -114,7 +116,7 @@ module StyleAnalog {
             var deg = 90 - i * 30;
             dc.fillCircle(Geometry.x(Layout.cx, r * 0.9, deg) + s[0], Geometry.y(Layout.cy, r * 0.9, deg) + s[1], r * 0.02);
         }
-        drawHands(dc, LowPower.HOUR_COLOR, LowPower.MINUTE_COLOR, LowPower.DIM, false);
+        drawHands(dc, LowPower.HOUR_COLOR, LowPower.MINUTE_COLOR, LowPower.DIM, false, 1.0);
     }
 
     function centers() as Array<Array<Numeric>> {

@@ -10,8 +10,9 @@ module Style {
     const HUD = 2;
     const MINIMAL = 3;
     const ANALOG = 4;
+    const CLASSIC_ANALOG = 5;
 
-    const NAMES = ["Classic", "Serif", "HUD", "Minimal", "Analog"] as Array<String>;
+    const NAMES = ["Classic", "Serif", "HUD", "Minimal", "Analog", "Classic Analog"] as Array<String>;
 
     const CLASSIC_SCALE = 1.25;   // overlapping digits, sized to clear the tabs and arc icons
     const ARC_PEN = 0.034;
@@ -49,7 +50,7 @@ module Style {
     }
 
     function arcPenRatio() as Float {
-        return Settings.style == CLASSIC ? ARC_PEN_CLASSIC : ARC_PEN;
+        return Settings.style == CLASSIC || Settings.style == CLASSIC_ANALOG ? ARC_PEN_CLASSIC : ARC_PEN;
     }
 
 
@@ -59,6 +60,7 @@ module Style {
             case HUD:     StyleHud.draw(dc); break;
             case MINIMAL: StyleMinimal.draw(dc); break;
             case ANALOG:  StyleAnalog.draw(dc); break;
+            case CLASSIC_ANALOG: StyleClassicAnalog.draw(dc); break;
             default:      StyleClassic.draw(dc); break;
         }
     }
@@ -68,6 +70,7 @@ module Style {
             case HUD:     StyleHud.drawLowPower(dc); break;
             case MINIMAL: StyleMinimal.drawLowPower(dc); break;
             case ANALOG:  StyleAnalog.drawLowPower(dc); break;
+            case CLASSIC_ANALOG: StyleAnalog.drawLowPower(dc); break;
             default:      LowPower.drawStacked(dc); break;
         }
     }

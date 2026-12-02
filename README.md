@@ -15,6 +15,7 @@ Configurable, crash-safe, AMOLED-aware watch face. Sideloaded, not store-publish
 <tr>
 <td align="center"><img src="docs/screenshots/minimal.png" width="220" alt="Minimal style"><br><b>Minimal</b></td>
 <td align="center"><img src="docs/screenshots/analog.png" width="220" alt="Analog chronograph style"><br><b>Analog</b></td>
+<td align="center"><img src="docs/screenshots/classic-analog.png" width="220" alt="Classic Analog style"><br><b>Classic Analog</b></td>
 </tr>
 </table>
 
@@ -27,6 +28,7 @@ Screenshots from the Connect IQ simulator (Forerunner 970) with its sample data.
 | HUD | Seven-segment time with gradient-lit segments, labelled outlined cells (1 above, 3 below) | the 4 pods |
 | Minimal | Large one-line time with gradient minutes, thin gradient progress ring round the bezel, date + one field | bottom pod, top-left arc (ring) |
 | Analog | Chronograph: accent glow ring, gradient sub-dials at 3 and 9, field at 6, bar markers, bold hands | left, right, bottom pods |
+| Classic Analog | Classic's edge tabs and gradient arcs around analog hands, short hour marks, and a small date window right of centre | all 8 |
 
 Every style has its own always-on view; Minimal's keeps its data line.
 Arcs fill upward: top arcs toward 12, bottom arcs from 6 toward 9/3. Edges are anti-aliased.
@@ -64,7 +66,7 @@ recovery, sleep score, Pulse Ox, UV, rain and temperature change colour with the
 | `FaceView.mc` | Hands drawing to the active style; anti-aliasing; crash fallback |
 | `Layout.mc` | Slot positions, shared by drawing and long-press hit-testing |
 | `FaceDelegate.mc` | Long-press → open the field's Garmin app |
-| `Style*.mc` | One file per style (Classic, Serif, HUD, Minimal, Analog) |
+| `Style*.mc` | One file per style (Classic, Serif, HUD, Minimal, Analog, Classic Analog) |
 | `Grad.mc` / `Shine.mc` | Gradients (banded clipping, arc segments, glow) and gradient / outlined time digits |
 | `Gauge.mc` / `Pod.mc` / `Dial.mc` / `Segments.mc` | Arc gauges, pods, dial ticks, seven-segment digits |
 | `Fields.mc` | Field catalogue: ids, names, one read per field, long-press target |
