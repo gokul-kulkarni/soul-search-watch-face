@@ -27,10 +27,11 @@ Screenshots from the Connect IQ simulator (Forerunner 970) with its sample data.
 | Serif | Pridi serif numerals on a dial with a soft accent glow behind them: hairline ring, minute ticks, hour marks | the 4 pods, as text |
 | HUD | Seven-segment time with gradient-lit segments, labelled outlined cells (1 above, 3 below) | the 4 pods |
 | Minimal | Large one-line time with gradient minutes, thin gradient progress ring round the bezel, date + one field | bottom pod, top-left arc (ring) |
-| Analog | Chronograph: accent glow ring, gradient sub-dials at 3 and 9, field at 6, bar markers, bold hands | left, right, bottom pods |
-| Classic Analog | Classic's edge tabs and gradient arcs around analog hands, short hour marks, and a small date window right of centre | all 8 |
+| Analog | Chronograph: 05–55 minute numerals along the bezel, 5-minute bars and minute track, sub-dials at 3 and 9, fields at 12 and 6, bevelled 3D sword hands | all 4 pods |
+| Classic Analog | Classic's edge tabs with the arcs on the rim and hour dots set into them, small date window right of centre, bevelled 3D sword hands | all 8 |
 
 Every style has its own always-on view; Minimal's keeps its data line.
+The analog styles show a seconds hand while the watch is awake (after a wrist raise), not in always-on.
 Arcs fill upward: top arcs toward 12, bottom arcs from 6 toward 9/3. Edges are anti-aliased.
 Classic's arcs run tab to tab. Gradients come from the chosen colour, shifted a little in hue either
 way, so they follow every theme and colour pick.
@@ -66,7 +67,7 @@ recovery, sleep score, Pulse Ox, UV, rain and temperature change colour with the
 | `FaceView.mc` | Hands drawing to the active style; anti-aliasing; crash fallback |
 | `Layout.mc` | Slot positions, shared by drawing and long-press hit-testing |
 | `FaceDelegate.mc` | Long-press → open the field's Garmin app |
-| `Style*.mc` | One file per style (Classic, Serif, HUD, Minimal, Analog, Classic Analog) |
+| `Style*.mc` | One file per style (Classic, Serif, HUD, Minimal, Analog, Classic Analog); `Bevel.mc` draws the 3D hands |
 | `Grad.mc` / `Shine.mc` | Gradients (banded clipping, arc segments, glow) and gradient / outlined time digits |
 | `Gauge.mc` / `Pod.mc` / `Dial.mc` / `Segments.mc` | Arc gauges, pods, dial ticks, seven-segment digits |
 | `Fields.mc` | Field catalogue: ids, names, one read per field, long-press target |

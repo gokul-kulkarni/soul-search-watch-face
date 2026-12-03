@@ -3,9 +3,9 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
 
-// Analog chronograph: minute track, bar hour markers, two sub-dials at 3 and 9
-// (Left/Right pod slots) with their own progress rings, a field line at 6
-// (Bottom pod slot), and bold hands with a darker inset stripe. No seconds hand.
+// Analog chronograph: minute track, 5-minute bars and 05-55 numerals round the bezel, two sub-dials at 3 and 9
+// (Left/Right pod slots) with their own progress rings, field lines at 12 and 6
+// (Top/Bottom pod slots), and bevelled sword hands with a seconds hand while awake.
 module StyleAnalog {
 
     const SUB_X = 0.45;
@@ -14,25 +14,40 @@ module StyleAnalog {
     const BOTTOM_Y = 0.5;
     const HOUR_LEN = 0.52;
     const MINUTE_LEN = 0.84;
-    const HOUR_WIDTH = 0.1;
-    const MINUTE_WIDTH = 0.072;
-    const TAIL = 0.12;
-    const STRIPE_SHADE = 0.45;
+    const HOUR_WIDTH = 0.085;
+    const MINUTE_WIDTH = 0.065;
+    const BACK = 0.02;            // hand bases stay hidden under the hub
+    const RIM = 0.012;            // light edge round each hand and the hub
+    const RIM_TINT = 0.5;
+    const BODY_TINT = 0.22;       // dark hand body: foreground faintly over the background
+    const LUME_START = 0.38;      // bright insert, fractions of the hand length
+    const LUME_END = 0.9;
+    const LUME_WIDTH = 0.5;       // of the hand width
+    const POINT = 1.6;            // tip length, in half-widths
+    const HUB_R = 0.07;
     const TRACK_TINT = 0.35;
+    const TRACK_IN = 0.93;        // fine minute ticks at the bezel
+    const TRACK_OUT = 0.99;
+    const MARK_IN = 0.89;         // 5-minute bars
+    const MARK_PEN = 0.022;
+    const NUMERAL_R = 0.8;        // minute numerals, inside the bars
     const SUB_TINT = 0.22;
-    const GLOW_R = 0.71;          // accent halo between the sub-dials and the hour bars
-    const GLOW_STRENGTH = 0.5;
+    const SECOND_LEN = 0.86;      // past the minute tip, short of the edge tabs at 0.8 scale
+    const SECOND_TAIL = 0.16;
+    const SECOND_PEN = 0.013;
+    const SECOND_WEIGHT = 0.034;  // counterweight bar on the tail
 
     function draw(dc as Dc) as Void {
         var fg = Theme.color(Theme.FG);
-        Dial.minuteTrack(dc, 0.93, 0.975, Theme.tint(fg, TRACK_TINT));
-        Dial.hourMarks(dc, 0.8, 0.93, (Layout.r * 0.035).toNumber(), fg, Theme.color(Theme.ACCENT), [3, 9]);
-        Grad.glow(dc, Layout.cx, Layout.cy, Layout.r * GLOW_R, Layout.r * 0.04, Layout.r * 0.08,
-            Theme.color(Theme.ACCENT), Theme.color(Theme.BG), GLOW_STRENGTH);
+        Dial.minuteTrack(dc, TRACK_IN, TRACK_OUT, Theme.tint(fg, TRACK_TINT));
+        Dial.hourMarks(dc, MARK_IN, TRACK_OUT, (Layout.r * MARK_PEN).toNumber(), fg, Theme.color(Theme.ACCENT), []);
+        // 15, 30 and 45 sit beside the sub-dials and fields; 12 has its accent bar.
+        Dial.minuteNumerals(dc, NUMERAL_R, fg, [15, 30, 45]);
         var c = centers();
         subDial(dc, Settings.slots[Settings.POD_LEFT], c[0][1], c[0][2]);
         subDial(dc, Settings.slots[Settings.POD_RIGHT], c[1][1], c[1][2]);
         StyleHud.inlineCell(dc, Settings.slots[Settings.POD_BOTTOM], c[2][1], c[2][2]);
+        StyleHud.inlineCell(dc, Settings.slots[Settings.POD_TOP], c[3][1], c[3][2]);
         drawHands(dc, Theme.color(Theme.HOUR), Theme.color(Theme.MINUTE), Theme.color(Theme.ACCENT), true, 1.0);
     }
 
@@ -56,54 +71,83 @@ module StyleAnalog {
         dc.drawText(x, y + r * 0.3, FieldStyle.fitFont(dc, text, r * 1.7), text, Text.CENTER);
     }
 
-    // Bold tapered hands, each with a darker inset stripe; outlined against the dial.
-    // scale shrinks length and width together (1.0 = full size).
+    // Sword hands: a dark body with a light rim and a bright insert toward the
+    // tip in the hour/minute colour, over a layered hub. Always-on draws plain
+    // dim silhouettes. scale shrinks length and width together (1.0 = full size).
     function drawHands(dc as Dc, hourColor as Number, minuteColor as Number, capColor as Number,
                        rich as Boolean, scale as Float) as Void {
         var t = System.getClockTime();
         var minuteDeg = t.min * 6.0;
         var hourDeg = (t.hour % 12) * 30.0 + t.min * 0.5;
         var r = Layout.r * scale;
-        var bg = Theme.color(Theme.BG);
-        drawHand(dc, hourDeg, r * HOUR_LEN, r * HOUR_WIDTH, hourColor, bg, rich);
-        drawHand(dc, minuteDeg, r * MINUTE_LEN, r * MINUTE_WIDTH, minuteColor, bg, rich);
+        if (rich) {
+            swordHand(dc, hourDeg, r * HOUR_LEN, r * HOUR_WIDTH, hourColor);
+            swordHand(dc, minuteDeg, r * MINUTE_LEN, r * MINUTE_WIDTH, minuteColor);
+            hub(dc, capColor);
+            return;
+        }
+        blade(dc, hourDeg, -r * BACK, r * HOUR_LEN, r * HOUR_WIDTH / 2, hourColor);
+        blade(dc, minuteDeg, -r * BACK, r * MINUTE_LEN, r * MINUTE_WIDTH / 2, minuteColor);
         dc.setColor(capColor, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(Layout.cx, Layout.cy, r * 0.05);
-        dc.setColor(bg, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(Layout.cx, Layout.cy, r * 0.02);
+        dc.fillCircle(Layout.cx, Layout.cy, Layout.r * 0.045);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(Layout.cx, Layout.cy, Layout.r * 0.018);
     }
 
-    function drawHand(dc as Dc, deg as Float, len as Numeric, width as Numeric, color as Number,
-                      bg as Number, rich as Boolean) as Void {
-        var r = Layout.r;
-        if (rich) {
-            hand(dc, deg, len + r * 0.02, width + r * 0.03, r * (TAIL + 0.02), bg);
-        }
-        hand(dc, deg, len, width, r * TAIL, color);
-        if (rich) {
-            hand(dc, deg, len * 0.88, width * 0.34, -len * 0.3, Colors.blend(color, bg, STRIPE_SHADE));
-        }
-    }
-
-    // Tapered quad at deg (clockwise from 12) from -tail to length; narrow tip.
-    function hand(dc as Dc, deg as Float, length as Numeric, width as Numeric, tail as Numeric,
-                  color as Number) as Void {
-        var a = Math.toRadians(deg);
-        var dx = Math.sin(a);
-        var dy = -Math.cos(a);
-        var px = -dy;
-        var py = dx;
+    function swordHand(dc as Dc, deg as Float, len as Numeric, width as Numeric, lume as Number) as Void {
+        var fg = Theme.color(Theme.FG);
+        var rim = Layout.r * RIM;
+        var back = Layout.r * BACK;
         var cx = Layout.cx;
         var cy = Layout.cy;
-        var hw = width / 2;
-        var tw = width * 0.22;
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([
-            [cx - dx * tail + px * hw, cy - dy * tail + py * hw],
-            [cx + dx * length + px * tw, cy + dy * length + py * tw],
-            [cx + dx * length - px * tw, cy + dy * length - py * tw],
-            [cx - dx * tail - px * hw, cy - dy * tail - py * hw]
-        ]);
+        var outer = width / 2 + rim;
+        Bevel.flat(dc, cx + Bevel.shadowDx(), cy + Bevel.shadowDy(), deg, -back - rim, len + rim * 1.6,
+            outer, POINT, Bevel.shadowColor());
+        Bevel.faceted(dc, cx, cy, deg, -back - rim, len + rim * 1.6, outer, POINT, Theme.tint(fg, RIM_TINT));
+        Bevel.faceted(dc, cx, cy, deg, -back, len, width / 2, POINT, Theme.tint(fg, BODY_TINT));
+        Bevel.faceted(dc, cx, cy, deg, len * LUME_START, len * LUME_END, width / 2 * LUME_WIDTH, POINT, lume);
+    }
+
+    // Domed hub: shadow, light rim, dark body, accent ring, dark centre.
+    function hub(dc as Dc, accent as Number) as Void {
+        var fg = Theme.color(Theme.FG);
+        var r = Layout.r;
+        var cx = Layout.cx;
+        var cy = Layout.cy;
+        dc.setColor(Bevel.shadowColor(), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx + Bevel.shadowDx(), cy + Bevel.shadowDy(), r * HUB_R);
+        Bevel.dome(dc, cx, cy, r * HUB_R, Theme.tint(fg, RIM_TINT));
+        Bevel.dome(dc, cx, cy, r * (HUB_R - RIM), Theme.tint(fg, BODY_TINT));
+        Bevel.dome(dc, cx, cy, r * 0.03, accent);
+        dc.setColor(Theme.color(Theme.BG), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, r * 0.012);
+    }
+
+    // Thin accent seconds hand with a heavy counterweight on its tail, over the
+    // hub. Drawn only while the watch is awake (it redraws every second then).
+    function drawSeconds(dc as Dc, scale as Float) as Void {
+        var r = Layout.r * scale;
+        var deg = System.getClockTime().sec * 6.0;
+        var accent = Theme.color(Theme.ACCENT);
+        var cx = Layout.cx;
+        var cy = Layout.cy;
+        var needle = Layout.r * SECOND_PEN / 2;
+        var weight = Layout.r * SECOND_WEIGHT / 2;
+        var sx = cx + Bevel.shadowDx();
+        var sy = cy + Bevel.shadowDy();
+        var shadow = Bevel.shadowColor();
+        Bevel.flat(dc, sx, sy, deg, -r * SECOND_TAIL, r * SECOND_LEN, needle, POINT, shadow);
+        Bevel.flat(dc, sx, sy, deg, -r * SECOND_TAIL, -r * 0.05, weight, POINT, shadow);
+        Bevel.flat(dc, cx, cy, deg, -r * SECOND_TAIL, r * SECOND_LEN, needle, POINT, accent);
+        Bevel.faceted(dc, cx, cy, deg, -r * SECOND_TAIL, -r * 0.05, weight, POINT, accent);
+        Bevel.dome(dc, cx, cy, Layout.r * 0.034, accent);
+        dc.setColor(Theme.color(Theme.BG), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, Layout.r * 0.012);
+    }
+
+    function blade(dc as Dc, deg as Float, from as Numeric, to as Numeric, hw as Numeric,
+                   color as Number) as Void {
+        Bevel.flat(dc, Layout.cx, Layout.cy, deg, from, to, hw, POINT, color);
     }
 
     // Always-on: dim hands and twelve hour dots, the dots nudged each minute.
@@ -124,7 +168,8 @@ module StyleAnalog {
         return [
             [Settings.POD_LEFT, Layout.cx - r * SUB_X, Layout.cy],
             [Settings.POD_RIGHT, Layout.cx + r * SUB_X, Layout.cy],
-            [Settings.POD_BOTTOM, Layout.cx, Layout.cy + r * BOTTOM_Y]
+            [Settings.POD_BOTTOM, Layout.cx, Layout.cy + r * BOTTOM_Y],
+            [Settings.POD_TOP, Layout.cx, Layout.cy - r * BOTTOM_Y]
         ] as Array<Array<Numeric>>;
     }
 }

@@ -35,4 +35,18 @@ module Dial {
         dc.drawLine(Geometry.x(Layout.cx, r * inner, deg), Geometry.y(Layout.cy, r * inner, deg),
             Geometry.x(Layout.cx, r * outer, deg), Geometry.y(Layout.cy, r * outer, deg));
     }
+
+    // Two-digit minute numerals (05, 10 ... 55) set along the curve at radius
+    // (fraction of R), upright on both halves; minutes listed in skip are left out.
+    // Without radial text (e.g. vivoactive 5) they are drawn level instead.
+    function minuteNumerals(dc as Dc, radius as Float, color as Number, skip as Array<Number>) as Void {
+        var r = Layout.r * radius;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        for (var m = 5; m < 60; m += 5) {
+            if (skip.indexOf(m) >= 0) {
+                continue;
+            }
+            Gauge.label(dc, r, 90 - m * 6, m.format("%02d"));
+        }
+    }
 }

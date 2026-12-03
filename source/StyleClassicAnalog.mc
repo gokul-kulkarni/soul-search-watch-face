@@ -2,14 +2,13 @@ import Toybox.Graphics;
 import Toybox.Lang;
 
 // Classic Analog: Classic's 4 edge tabs and gradient arcs, with analog hands
-// in the centre (sized to stay inside the tabs) and a small date window
-// toward 3 o'clock.
+// in the centre (sized to stay inside the tabs), arcs and hour dots on the rim and a
+// small date window toward 3 o'clock.
 module StyleClassicAnalog {
 
     const HAND_SCALE = 0.8;      // of the full Analog hands, so the minute tip clears the tabs
-    const MARK_INNER = 0.76;     // hour marks between the hands and the arcs, fractions of radius
-    const MARK_OUTER = 0.82;
-    const MARK_PEN = 0.02;
+    const DOT_SIZE = 0.016;
+    const DOT_TINT = 0.85;
     const DATE_X = 0.4;          // date window centre, right of the hub
     const DATE_SIZE = 0.24;      // side of the square
     const DATE_CORNER = 0.05;
@@ -19,12 +18,23 @@ module StyleClassicAnalog {
     function draw(dc as Dc) as Void {
         StyleClassic.drawArcs(dc, [0, 1, 2, 3]);
         StyleClassic.drawPods(dc, Layout.POD_DISTANCE, Layout.POD_RADIUS);
-        var fg = Theme.color(Theme.FG);
-        Dial.hourMarks(dc, MARK_INNER, MARK_OUTER, (Layout.r * MARK_PEN).toNumber(),
-            Theme.tint(fg, 0.55), fg, [0, 3, 6, 9]);
+        drawHourDots(dc);
         drawDate(dc);
         StyleAnalog.drawHands(dc, Theme.color(Theme.HOUR), Theme.color(Theme.MINUTE),
             Theme.color(Theme.ACCENT), true, HAND_SCALE);
+    }
+
+    // A dot at each hour, set into the arcs on the rim; 12, 3, 6 and 9 sit under the tabs.
+    function drawHourDots(dc as Dc) as Void {
+        var r = Layout.r;
+        var dr = r * (1 - Gauge.RIM_INSET);
+        dc.setColor(Theme.tint(Theme.color(Theme.FG), DOT_TINT), Graphics.COLOR_TRANSPARENT);
+        for (var h = 0; h < 12; h++) {
+            if (h % 3 != 0) {
+                var deg = 90 - h * 30;
+                dc.fillCircle(Geometry.x(Layout.cx, dr, deg), Geometry.y(Layout.cy, dr, deg), r * DOT_SIZE);
+            }
+        }
     }
 
     // Rounded square with the day of the month, tinted with the accent.

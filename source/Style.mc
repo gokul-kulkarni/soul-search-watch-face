@@ -65,6 +65,15 @@ module Style {
         }
     }
 
+    // Seconds hand for the analog styles, drawn while the watch is awake.
+    function drawSeconds(dc as Dc) as Void {
+        if (Settings.style == ANALOG) {
+            StyleAnalog.drawSeconds(dc, 1.0);
+        } else if (Settings.style == CLASSIC_ANALOG) {
+            StyleAnalog.drawSeconds(dc, StyleClassicAnalog.HAND_SCALE);
+        }
+    }
+
     function drawLowPower(dc as Dc) as Void {
         switch (Settings.style) {
             case HUD:     StyleHud.drawLowPower(dc); break;

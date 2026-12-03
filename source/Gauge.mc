@@ -7,6 +7,11 @@ import Toybox.Math;
 module Gauge {
 
     const ARC_INSET = 0.075;   // arc radius = R * (1 - ARC_INSET)
+    const RIM_INSET = 0.03;    // Classic Analog: arcs right at the bezel
+
+    function inset() as Float {
+        return Settings.style == Style.CLASSIC_ANALOG ? RIM_INSET : ARC_INSET;
+    }
     const TEXT_INSET = 0.24;   // value radius = R * (1 - TEXT_INSET)
     const ICON_RATIO = 0.11;
     const ICON_INSET = 0.15;   // icon radius = value radius - this
@@ -20,7 +25,7 @@ module Gauge {
         var dir = spec[1];
         var span = Layout.arcSpan();
         var radius = Layout.r;
-        var r = radius * (1 - ARC_INSET);
+        var r = radius * (1 - inset());
         var pen = (radius * Style.arcPenRatio()).toNumber();
 
         var n = Fields.numeric(field);

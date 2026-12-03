@@ -50,5 +50,8 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(bg, bg);
         dc.clear();
         Style.draw(dc);
+        if (!_sleeping) {
+            Style.drawSeconds(dc);
+        }
     }
 }
